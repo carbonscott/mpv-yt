@@ -39,3 +39,14 @@ mpv-yt <youtube-url>
 ```
 
 You'll be presented with a list of available video formats. Select one with fzf and playback starts in mpv.
+
+## Troubleshooting
+
+YouTube may require authentication to list formats. If `mpv-yt` exits without showing any formats, create a yt-dlp config file:
+
+```sh
+mkdir -p ~/.config/yt-dlp
+echo "--cookies-from-browser firefox" > ~/.config/yt-dlp/config
+```
+
+Replace `firefox` with your browser of choice (e.g., `chrome`, `safari`). This config is picked up by both `yt-dlp` and `mpv` automatically.
