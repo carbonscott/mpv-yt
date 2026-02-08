@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# mpv-yt: Play YouTube videos with format selection via fzf
+
+set -euo pipefail
+
+if [[ $# -lt 1 ]]; then
+    echo "Usage: mpv-yt <youtube-url>"
+    exit 1
+fi
+
+URL="$1"
+
+echo "Fetching available formats..."
+
+# Get formats and filter to video-only entries (exclude audio-only and storyboards)
+formats=$(yt-dlp -F "$URL" 2>/dev/null | grep -E '^\d+\s+' | grep -v 'audio only' | grep -v 'storyboard' | grep -v 'images')
+
+if [[ -z "$formats" ]]; then
+    echo "No video formats found."
+    exit 1
+fi
+
+# Use fzf to select a format
+selected=$(echo "$formats" | fzf --height=40% --reverse --header="Select video quality (ESC to cancel)")
+
+if [[ -z "$selected" ]]; then
+    echo "No format selected."
+    exit 0
+fi
+
+# Extract format ID (first column)
+format_id=$(echo "$selected" | awk '{print $1}')
+
+echo "Playing with format: $format_id"
+exec mpv --ytdl-format="${format_id}+bestaudio/best" "$URL"
